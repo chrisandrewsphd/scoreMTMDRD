@@ -171,9 +171,14 @@ scoreMTMDRD <- function(
 
 
   # convert list of matrices to a single data.frame.
-  retval <- as.data.frame(do.call(
-    cbind,
-    c(dat_id, lst_thetas)))
-
+  mat_thetas <- do.call(cbind, lst_thetas)
+  # add dat_id
+  retval <- if (is.null(mat_thetas)) { # if no domains scored
+    dat_id # then return id
+  } else {
+    data.frame( # else append scores to id variable
+      dat_id,
+      as.data.frame(mat_thetas))
+  }
   return(retval)
 }
