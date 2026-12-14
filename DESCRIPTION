@@ -1,6 +1,6 @@
 Package: scoreMTMDRD
 Type: Package
-Title: Score the Mary Tyler Moore Diabetic Retinopathy Disease Questionnaire
+Title: Score the Mary Tyler Moore Diabetic Retinal Disease Questionnaire
 Version: 0.1.48
 Authors@R: c(
     person(

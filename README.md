@@ -1,2 +1,2 @@
 # scoreMTMDRD
-Score the Mary Tyler Moore Diabetic Retinopathy Disease Questionnaire
+Score the Mary Tyler Moore Diabetic Retinal Disease Questionnaire
