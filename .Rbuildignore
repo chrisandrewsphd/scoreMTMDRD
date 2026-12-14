@@ -1,0 +1,5 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^R/to update MTMDRD object\.R$
+^data-raw$
+^LICENSE\.md$

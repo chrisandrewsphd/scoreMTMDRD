@@ -1,0 +1,23 @@
+Package: scoreMTMDRD
+Type: Package
+Title: Score the Mary Tyler Moore Diabetic Retinopathy Disease Questionnaire
+Version: 0.1.48
+Authors@R: c(
+    person(
+      given = "Chris", family = "Andrews",
+      email = "chrisaa@umich.edu",
+      role = c("aut", "cre")))
+Description: This package contains one function, scoreMTMDRD(), that can be used to
+    compute scores for up to 26 domains based on responses to up to 145 items.
+    Responses for multiple administrations can be scored in a single call.
+    Use of this scoring tool is free.
+    Use of the MTMDRD questionnaire itself can be licensed through the
+    University of California, Davis.
+License: CC BY 4.0
+Encoding: UTF-8
+LazyData: true
+Depends: 
+    R (>= 3.5)
+Imports:
+    mirt (>= 1.48)
+Config/roxygen2/version: 8.1.1
