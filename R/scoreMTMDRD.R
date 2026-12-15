@@ -1,10 +1,10 @@
 #' Score the Mary Tyler Moore Diabetic Retinal Disease Questionnaire
 #'
-#' @param dat data.frame. The first column is a questionnaire ID and the remaining columns are responses to the items.  Responses should be integers from 0 to 5.
+#' @param dat data.frame. The first column is a questionnaire ID and the remaining columns are responses to the items. The item variable names must be a subset of 'S001' through 'S145'.  Responses should be integers between 0 and 5. (NA and 5 are equivalent.)
 #' @param return_se logical. Should the returned data.frame include the standard errors (TRUE) or not (FALSE, default)?
 #' @param verbose integer. Indicates the amount of printing during function execution. 0 (default) is no printing. Higher numbers may result in more printing.
 #'
-#' @return data.frame. The first column contains the questionnaire ID. The remaining columns contain the domain estimates 'theta', and, if return_se is TRUE, their standard errors. The number of columns of domain estimates depends on which item are provided in dat.
+#' @return data.frame. The first column contains the questionnaire ID from the input. The remaining columns contain the domain estimates 'theta', and, if return_se is TRUE, their standard errors. The number of columns of domain estimates depends on which items are provided in dat.
 #' @export
 #'
 #' @examples
@@ -35,6 +35,10 @@
 #' me2 <- read.table(text = "Me,0,0,1,5,0,1,1,1,1,1", sep = ",")
 #' names(me2) <- c("Whoever", sprintf("S%0.3d", c(1,3,6,8,7,110:114)))
 #' scoreMTMDRD(me2)
+#'
+#' # Use the supplied small datasets
+#' scoreMTMDRD(MTMDRD_centralvision20)
+#' scoreMTMDRD(MTMDRD_prepost)
 
 scoreMTMDRD <- function(
     dat,
@@ -87,23 +91,29 @@ scoreMTMDRD <- function(
   }
 
   # Prepare S### columns for mirt:
-  # change NAs to 5s
+  # change 5s to NAs
   # I thought mirt handled all NAs gracefully now.
-  # It does not--still throws warning--
-  # But it is not dropped, which is good.
+  # It does not. All NA case handled separately below
   dat5 <- as.data.frame(lapply(dat, function(x) {
-    x[is.na(x)] <- 5L
+    x[!is.na(x) & (x == 5L)] <- NA
     x
   }))
   names(dat5) <- names(dat)
 
   # collapse to categories used during development
-  dat_mirt <- as.data.frame(lapply(
+  # dat_mirta <- dat5
+  # dat_mirta[] <- mapply(
+  #   FUN = function(col, map) map[col + 1],
+  #   dat5,
+  #   lst_collapse[names(dat5)],
+  #   SIMPLIFY = FALSE)
+
+  dat_mirt <- dat5
+  dat_mirt[] <- lapply(
     names(dat5),
     FUN = function(nm) {
-      unname(lst_collapse[[nm]])[dat5[, nm] + 1]
-    }))
-  names(dat_mirt) <- names(dat5)
+      lst_collapse[[nm]][dat5[[nm]] + 1]
+    })
 
 
   # compute thetas (and SEs) for all scales
@@ -147,14 +157,19 @@ scoreMTMDRD <- function(
       }
 
       # compute thetas and SEs for domain
-      # fscores() returns a matrix
-      thetas_ses <- suppressWarnings( # avoid warning for NA resulting from all NA
-        mirt::fscores(
-          mod,
-          # select appropriate columns in order
-          response.pattern = dat_mirt[, items, drop = FALSE],
-          # full.scores.SE = return_se, # this doesn't appear to have any effect
-          verbose = FALSE))
+      # Need care for the edge case where ALL responses of ALL respondents are NA
+      thetas_ses <- if (all(is.na(dat_mirt[, items]))) {
+        matrix(NA_real_, nrow = nrow(dat_mirt), ncol = 2L)
+      } else {
+        # fscores() returns a 2-column matrix
+        # suppressWarnings( # avoid warning for NA resulting from all NA
+          mirt::fscores(
+            mod,
+            # select appropriate columns in order
+            response.pattern = dat_mirt[, items, drop = FALSE],
+            # full.scores.SE = return_se, # this doesn't appear to have any effect
+            verbose = FALSE)#)
+      }
 
       # add scale name to returned matrix column names.
       colnames(thetas_ses) <-
@@ -170,7 +185,7 @@ scoreMTMDRD <- function(
     })
 
 
-  # convert list of matrices to a single data.frame.
+  # convert list of matrices to a single matrix and then data.frame.
   mat_thetas <- do.call(cbind, lst_thetas)
   # add dat_id
   retval <- if (is.null(mat_thetas)) { # if no domains scored

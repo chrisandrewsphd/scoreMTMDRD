@@ -7,14 +7,14 @@
 scoreMTMDRD(dat, return_se = FALSE, verbose = 0L)
 }
 \arguments{
-\item{dat}{data.frame. The first column is a questionnaire ID and the remaining columns are responses to the items.  Responses should be integers from 0 to 5.}
+\item{dat}{data.frame. The first column is a questionnaire ID and the remaining columns are responses to the items. The item variable names must be a subset of 'S001' through 'S145'.  Responses should be integers between 0 and 5. (NA and 5 are equivalent.)}
 
 \item{return_se}{logical. Should the returned data.frame include the standard errors (TRUE) or not (FALSE, default)?}
 
 \item{verbose}{integer. Indicates the amount of printing during function execution. 0 (default) is no printing. Higher numbers may result in more printing.}
 }
 \value{
-data.frame. The first column contains the questionnaire ID. The remaining columns contain the domain estimates 'theta', and, if return_se is TRUE, their standard errors. The number of columns of domain estimates depends on which item are provided in dat.
+data.frame. The first column contains the questionnaire ID from the input. The remaining columns contain the domain estimates 'theta', and, if return_se is TRUE, their standard errors. The number of columns of domain estimates depends on which items are provided in dat.
 }
 \description{
 Score the Mary Tyler Moore Diabetic Retinal Disease Questionnaire
@@ -47,4 +47,8 @@ scoreMTMDRD(justNA)
 me2 <- read.table(text = "Me,0,0,1,5,0,1,1,1,1,1", sep = ",")
 names(me2) <- c("Whoever", sprintf("S\%0.3d", c(1,3,6,8,7,110:114)))
 scoreMTMDRD(me2)
+
+# Use the supplied small datasets
+scoreMTMDRD(MTMDRD_centralvision20)
+scoreMTMDRD(MTMDRD_prepost)
 }
